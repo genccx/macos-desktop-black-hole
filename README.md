@@ -32,6 +32,19 @@ chmod +x scripts/*.sh
 
 构建产物位于 `dist/桌面黑洞.app`。`run_app.sh` 会结束由同一仓库启动的旧实例，再打开新构建。
 
+## GitHub 下载版首次打开
+
+当前 Release 使用本地临时签名，尚未经过 Apple Developer ID 签名和公证。从 GitHub 下载后，macOS 会给应用添加“来自互联网”的隔离标记，因此可能出现“Apple 无法验证桌面黑洞是否包含恶意软件”的提示。这不是应用文件损坏。
+
+确认 ZIP 来自本仓库后，请按以下步骤放行：
+
+1. 双击“桌面黑洞”，在警告窗口中点击“完成”，不要点击“移到废纸篓”。
+2. 打开 `系统设置 → 隐私与安全性`。
+3. 向下滚动到“安全性”，找到“桌面黑洞已被阻止使用”，点击“仍要打开”。
+4. 使用登录密码或 Touch ID 确认，再点击一次“打开”。
+
+“仍要打开”通常只会在尝试启动应用后显示约一小时。放行一次后，系统会把这个应用保存为例外。随后还需要按下一节授予屏幕录制权限，并完全退出、重新打开应用。
+
 ## 屏幕录制权限
 
 背景透镜需要读取黑洞所在的局部屏幕区域。首次打开时：
@@ -63,7 +76,7 @@ chmod +x scripts/*.sh
 命令会生成 `dist/桌面黑洞-v0.1.0-macos.zip`。上传 ZIP 到 GitHub Releases，源码仓库本身不需要提交 `dist/`。
 
 > [!NOTE]
-> 当前公开构建是本地临时签名，尚未使用 Apple Developer ID 签名和 notarization。从 GitHub 下载后，macOS 可能提示无法验证开发者；可在 Finder 中右键应用、选择“打开”并再次确认。如要面向大众分发，建议使用 Developer ID 正式签名并公证。
+> 如需让下载者直接双击启动且不出现上述 Gatekeeper 警告，需要加入 Apple Developer Program，使用 Developer ID Application 证书、Hardened Runtime 和时间戳签名，然后提交 Apple notarization 并把公证票据 staple 到应用中。
 
 ## 开源许可
 
