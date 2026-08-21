@@ -1,0 +1,72 @@
+# 桌面黑洞（macOS）
+
+一个原生 macOS 桌面黑洞：透明置顶、支持点击穿透，并使黑洞后方的文字和窗口实时发生引力透镜弯曲。渲染器使用 Metal 追踪 Schwarzschild 零测地线，同时生成事件视界、光子环和带相对论色移的吸积盘。
+
+## 效果与控制
+
+- 实时弯曲黑洞后方的桌面、窗口和文字
+- 鼠标经过黑洞时也会被透镜弯曲
+- 透明无边框窗口，可跨桌面和全屏应用置顶
+- 可切换点击穿透、拖动与鼠标跟随
+- 可调整黑洞大小和引力透镜强度
+- 可调整吸积盘亮度、厚度、倾斜角度
+- 吸积盘支持“稀疏 / 中等 / 铺满”三种纹理模式
+
+## 系统要求
+
+- macOS 14 或更高版本
+- Xcode 16 或更高版本（或包含 Swift 6 的 Command Line Tools）
+- 一台支持 Metal 的 Mac
+
+发布构建为 Universal Binary，原生支持 Apple Silicon 和 Intel Mac。
+
+## 构建与运行
+
+```bash
+git clone <你的仓库地址>
+cd <仓库目录>
+chmod +x scripts/*.sh
+./scripts/build_app.sh
+./scripts/run_app.sh
+```
+
+构建产物位于 `dist/桌面黑洞.app`。`run_app.sh` 会结束由同一仓库启动的旧实例，再打开新构建。
+
+## 屏幕录制权限
+
+背景透镜需要读取黑洞所在的局部屏幕区域。首次打开时：
+
+1. 在弹窗中点击“打开系统设置”。
+2. 进入 `系统设置 → 隐私与安全性 → 屏幕与系统音频录制`。
+3. 打开“桌面黑洞”，然后完全退出并重新打开应用。
+
+没有该权限时，黑洞本体和鼠标弯曲仍会显示，但背景文字不会弯曲。
+
+本地构建使用固定的 designated requirement，避免默认临时签名在每次构建后改变应用身份。如果你改过 Bundle ID，需要对新身份重新授权。
+
+## 实现结构
+
+- **AppKit / `NSPanel`**：透明、无边框、跨 Space 的桌面置顶窗口
+- **ScreenCaptureKit**：以最高 30 FPS 捕获黑洞后方的局部画面，并排除黑洞应用自身
+- **Metal**：以 60 FPS 渲染背景偏折、事件视界、光子环和吸积盘
+- **Schwarzschild 积分器**：自适应步长追踪零测地线，并检测光线与吸积盘的交点
+- **相对论着色**：结合黑体辐射近似、Doppler 频移和辐射聚束
+
+持续屏幕捕获和测地线积分会增加 GPU/CPU 占用。捕获范围仅限于黑洞窗口附近，不会录制或写入视频文件。
+
+## 生成 GitHub Release 压缩包
+
+```bash
+./scripts/package_release.sh
+```
+
+命令会生成 `dist/桌面黑洞-v0.1.0-macos.zip`。上传 ZIP 到 GitHub Releases，源码仓库本身不需要提交 `dist/`。
+
+> [!NOTE]
+> 当前公开构建是本地临时签名，尚未使用 Apple Developer ID 签名和 notarization。从 GitHub 下载后，macOS 可能提示无法验证开发者；可在 Finder 中右键应用、选择“打开”并再次确认。如要面向大众分发，建议使用 Developer ID 正式签名并公证。
+
+## 开源许可
+
+本项目以 [MIT License](LICENSE) 开源。
+
+`Sources/BlackHole/GeodesicBlackHoleShaders.swift` 中的物理追踪器参考并移植自 MIT 许可的 [`s0xDk/ghostty-blackhole`](https://github.com/s0xDk/ghostty-blackhole)，完整署名和上游许可见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
